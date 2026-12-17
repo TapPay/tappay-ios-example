@@ -14,6 +14,15 @@ typedef NS_ENUM(NSInteger, TPDServerType) {
 
 };
 
+/**
+ Language Used By The SDK UI (e.g. TPDForm / TPDCardholderForm / TPDCcvForm Placeholder).
+ */
+typedef NS_ENUM(NSInteger, TPDLanguage) {
+    TPDLanguage_System,         // Follow The System Language (Traditional Chinese Or English, Default)
+    TPDLanguage_English,        // English
+    TPDLanguage_TraditionalChinese,  // 繁體中文
+};
+
 @interface TPDSetup : NSObject
 
 @property (strong, nonatomic) NSString *_Nonnull appKey;      // Your App Authenticator
@@ -49,6 +58,20 @@ typedef NS_ENUM(NSInteger, TPDServerType) {
  @return NSString version // Now SDK Version.
  */
 + (NSString *_Nonnull)version;
+
+#pragma mark - Language
+/**
+ Set The Language Of SDK UI. Default Is TPDLanguage_System.
+ Call This Before Creating TPDForm / TPDCardholderForm / TPDCcvForm.
+
+ @param language TPDLanguage
+ */
++ (void)setLanguage:(TPDLanguage)language;
+
+/**
+ @return TPDLanguage, The Language Set By setLanguage:
+ */
++ (TPDLanguage)language;
 
 - (NSString *_Nonnull)getDeviceId;
 
