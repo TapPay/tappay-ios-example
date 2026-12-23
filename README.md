@@ -75,6 +75,112 @@ tpdCard.onSuccessCallback { (prime, cardInfo, cardIdentifier) in
 }.getPrime()
 ```
 
+### Setup SDK Language (v2.25.0, optional)
+
+Set the language of the placeholders and the country code picker. The default is `.system`: Traditional Chinese is shown when the system language is `zh-Hant`, `zh-TW`, `zh-HK` or `zh-MO`, otherwise English.
+
+**You must call it BEFORE creating `TPDForm`, `TPDCardholderForm` or `TPDCcvForm`.** Changing the language afterwards does not update a form that is already displayed.
+
+```swift
+// .system (default), .english, .traditionalChinese
+TPDSetup.setLanguage(.traditionalChinese)
+```
+
+### Mask Fields (v2.25.0, optional)
+
+After a field is completed, valid and the cursor has left it, the field can display a masked string. All of the following methods default to `false`.
+
+```swift
+tpdForm.setIsMaskCreditCardNumber(true)  // 4242 42** **** 4242
+tpdForm.setIsMaskExpirationDate(true)    // ** / **
+tpdForm.setIsMaskCcv(true)               // ***
+tpdForm.setIsMaskNameEn(true)            // J*** D**
+tpdForm.setIsMaskEmail(true)             // k***@domain.com
+tpdForm.setIsMaskPhoneNumber(true)       // 912***678 (country code is not masked)
+```
+
+Card number mask range is counted from 0, both ends included. The default is `6` to `11` (a 16-digit card number keeps the first 6 and the last 4). The call is ignored if `beginIndex < 0` or `beginIndex > endIndex`.
+
+```swift
+tpdForm.setMaskCreditCardNumberRange(withBeginIndex: 4, endIndex: 11)
+```
+
+| Field | Mask rule |
+|---|---|
+| Phone number | 8+ digits: first 3 and last 3 are shown. 4–7 digits: only the last 3 are shown. 3 digits or fewer: not masked. |
+| Email | Always `first letter + *** + @domain`, the length of the local part is not revealed. |
+| English name | Keeps the first letter of each word. Single-letter words are unchanged. |
+| Expiration date | Month and year are one group. Both must be completed and valid before they are masked, and tapping either one clears both. |
+
+> **Important**
+> * Masking only affects what is displayed. `getCardNumber`, `getCCV`, `getNameEn`, `getEmail`, `getPhoneNumber`, `getDueMonth`, `getDueYear` and `getPrime` always use the real values. Do not read `UITextField.text`, it is the masked string.
+> * When the user taps a masked field again, the whole field is cleared and must be entered again.
+> * A field that does not pass validation is not masked.
+> * Call `setIsMaskXxx(false)` at any time to show the real value again.
+
+### Setup Phone Country Code (v2.25.0, optional)
+
+`TPDForm` and `TPDCardholderForm` share the same API.
+
+#### Style
+
+* `.input` (default): the user types 1–3 digits.
+* `.picker`: tapping the field opens a searchable country list.
+
+```swift
+tpdForm.setPhoneNumberCountryCodeStyle(.picker)
+```
+
+#### Default country code
+
+The SDK does **not** apply a default automatically. Call it yourself if you want one. It works with both styles.
+
+```swift
+// TPDDefaultPhoneCountryCode is "886" (Taiwan). "886" and "+886" are both accepted.
+tpdForm.setDefaultPhoneNumberCountryCode(TPDDefaultPhoneCountryCode)
+```
+
+The call is ignored (the previous value is kept) if the value has no digits or has more than 3 digits.
+
+#### Custom country list (Picker style only)
+
+The built-in list is used by default. Pass your own list to replace it. The `countryName` is displayed as is and is not translated by the SDK.
+
+```swift
+tpdForm.setPhoneNumberCountryList([
+    ["countryName": "Taiwan (台灣)", "countryCode": "886"],
+    ["countryName": "Japan (日本)",  "countryCode": "+81"],
+    ["countryName": "Hong Kong",     "countryCode": "852"]
+])
+```
+
+* `countryCode` must be 1–3 digits, a leading `+` is allowed.
+* An invalid item (missing name or invalid code) is dropped, the other items are still used.
+* Pass `nil`, or a list without any valid item, to restore the built-in list.
+* It has no effect with the `.input` style.
+
+`getPhoneNumberCountryCode` always returns digits only (for example `"886"`, without `+`).
+
+### Input Validation (v2.25.0)
+
+The input filtering and validation of the SDK forms (`TPDForm`, `TPDCardholderForm`, `TPDCcvForm`) are stricter. **No code change is required, but the on-screen behavior changes, so please run a regression test.** `TPDCard` used without the SDK forms is not affected. Pasted content follows the same rules: illegal characters are removed and over-length content is truncated.
+
+| Field | Input | Valid (`FormStatus_OK`) |
+|---|---|---|
+| Card number | Digits and spaces only | Same as before (Luhn, etc.) |
+| Expiration month / year | Digits only, 2 digits each | **Not earlier than the current month** |
+| CCV | Digits only. 3 digits, 4 digits for AMEX and unknown card types | Same as before |
+| English name | English letters, space, `.`, `'`, `-`. Up to 45 characters | Only the allowed characters, not all spaces, ≤ 45 characters |
+| Email | Local part: letters, digits and `._%+-` (≤ 64). Domain: letters, digits and `.-`. One `@`. Up to 40 characters in total | One `@`, valid local part, the domain has at least one `.` and the TLD is ≥ 2 characters, ≤ 40 characters in total |
+| Country code | Digits only, up to 3 digits | — |
+| Phone number | Digits only. **Country code + phone number up to 15 digits** (E.164) | Digits only and country code + phone number ≤ 15 digits |
+
+Changes from v2.24.0:
+* Expiration date: an expired date is now invalid.
+* Phone number: the limit changed from 16 digits for the number alone to 15 digits for country code + number.
+* English name: characters other than English letters (for example Chinese) are filtered out.
+* CCV: only digits are accepted, 3 digits (4 digits for AMEX and unknown card types).
+
 
 
 ## Apple Pay
@@ -609,6 +715,16 @@ tpdCcv.onSuccessCallback { (prime) in
     print("status : \(status), message : \(message)")
 }.getPrime()
 ```
+
+### Mask CCV (v2.25.0, optional)
+
+When the ccv is completed, valid and the cursor has left the field, it is displayed as `***`. The default is `false`. Tapping the masked field again clears it. `getPrime()` still uses the real value.
+
+```swift
+tpdCcvForm.setIsMaskCcv(true)
+```
+
+The placeholder follows the language set by `TPDSetup.setLanguage(_:)`, and the field only accepts digits (3 digits, 4 digits for AMEX and unknown card types).
 
 ## PiWallet
 
@@ -1304,6 +1420,31 @@ tpdCardholderForm.onSuccessCallback { (prime, status, message) in
 
 }.getCardholderPrime()
 ```
+
+### Mask Fields (v2.25.0, optional)
+
+The display format, trigger timing, clearing rule and "getters return real values" behavior are the same as [Mask Fields](#mask-fields-v2250-optional) in Direct Pay. All of the methods default to `false`.
+
+```swift
+tpdCardholderForm.setIsMaskNameEn(true)
+tpdCardholderForm.setIsMaskEmail(true)
+tpdCardholderForm.setIsMaskPhoneNumber(true)
+```
+
+### Setup Phone Country Code (v2.25.0, optional)
+
+The rules are the same as [Setup Phone Country Code](#setup-phone-country-code-v2250-optional) in Direct Pay.
+
+```swift
+tpdCardholderForm.setPhoneNumberCountryCodeStyle(.picker)
+tpdCardholderForm.setDefaultPhoneNumberCountryCode(TPDDefaultPhoneCountryCode)
+tpdCardholderForm.setPhoneNumberCountryList([
+    ["countryName": "Taiwan (台灣)", "countryCode": "886"],
+    ["countryName": "Japan (日本)",  "countryCode": "+81"]
+])
+```
+
+The language and input validation also apply to `TPDCardholderForm`, see [Setup SDK Language](#setup-sdk-language-v2250-optional) and [Input Validation](#input-validation-v2250) in Direct Pay.
 
 
 ## OPPay
