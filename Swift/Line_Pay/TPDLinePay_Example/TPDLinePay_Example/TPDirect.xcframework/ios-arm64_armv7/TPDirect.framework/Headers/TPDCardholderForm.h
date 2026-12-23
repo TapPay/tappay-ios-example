@@ -5,6 +5,7 @@
 //
 
 #import <UIKit/UIKit.h>
+#import "TPDPhoneCountryCode.h"
 #import "TPDCard.h"
 
 @class TPDStatus;
@@ -92,6 +93,37 @@ Set TPDCardholderForm display PhoneNumber field.
 - (void)setShowPhoneNumberField:(BOOL)showPhoneNumberField;
 
 /**
+ Set the style of the phone number country code field.
+ TPDPhoneCountryCodeStyleInput (default): the user types the country code.
+ TPDPhoneCountryCodeStylePicker: tapping the field opens a searchable country code list.
+ In picker style the field is empty (shows the placeholder) until the user picks one or a default is set
+ by setDefaultPhoneNumberCountryCode:.
+ getPhoneNumberCountryCode returns digits only (e.g. @"886") in both styles.
+
+ @param style TPDPhoneCountryCodeStyle
+ */
+- (void)setPhoneNumberCountryCodeStyle:(TPDPhoneCountryCodeStyle)style;
+
+/**
+ Set the default phone number country code, e.g. @"886" or @"+886". Applies to both styles.
+ Ignored if it has no digits or more than 3 digits.
+
+ @param countryCode NSString
+ */
+- (void)setDefaultPhoneNumberCountryCode:(NSString * _Nullable)countryCode;
+
+/**
+ Set a custom country list for the picker style, replacing the built-in list.
+ Each item is a dictionary: @{@"countryName": @"Taiwan (台灣)", @"countryCode": @"886"}.
+ countryCode is 1-3 digits, a leading "+" is allowed. Invalid items are dropped.
+ Pass nil, or a list without any valid item, to restore the built-in list.
+ Has no effect in input style.
+
+ @param countries NSArray of NSDictionary
+ */
+- (void)setPhoneNumberCountryList:(NSArray<NSDictionary *> * _Nullable)countries;
+
+/**
  Set On CreateToken Success Callback
  Remember To Send 'prime' Back To Your Server.
 
@@ -110,6 +142,30 @@ Set TPDCardholderForm display PhoneNumber field.
  */
 - (instancetype _Nonnull)onFailureCallback:(void(^ _Nonnull)(NSInteger status,
                                                              NSString *_Nonnull message))callback;
+
+/**
+ Set whether the English name is masked (J*** D**) after it is entered and valid, and the field is left.
+ Default is NO. Refocusing a masked field clears it. The prime and getters still use the real value.
+
+ @param isMask BOOL
+ */
+- (void)setIsMaskNameEn:(BOOL)isMask;
+
+/**
+ Set whether the email is masked (k***@domain.com) after it is entered and valid, and the field is left. Default is NO.
+
+ @param isMask BOOL
+ */
+- (void)setIsMaskEmail:(BOOL)isMask;
+
+/**
+ Set whether the phone number is masked (912***678) after it is entered and valid, and the field is left.
+ The country code is not masked. Default is NO.
+
+ @param isMask BOOL
+ */
+- (void)setIsMaskPhoneNumber:(BOOL)isMask;
+
 
 /**
  

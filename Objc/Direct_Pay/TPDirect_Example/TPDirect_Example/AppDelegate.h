@@ -15,3 +15,10 @@
 
 @end
 
+// UIScene life cycle (required by recent iOS SDKs)
+@interface SceneDelegate : UIResponder <UIWindowSceneDelegate>
+
+@property (strong, nonatomic) UIWindow *window;
+
+@end
+

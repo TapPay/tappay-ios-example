@@ -45,6 +45,11 @@
 /// return NSString CCV from TPDCcvForm
 - (NSString *)getCCV;
 
+/// Set whether the CCV is masked after it is entered and valid, and the field is left. Default is NO.
+/// Refocusing a masked field clears it. The prime and getCCV still use the real value.
+/// @param isMask BOOL
+- (void)setIsMaskCcv:(BOOL)isMask;
+
 @end
 
 

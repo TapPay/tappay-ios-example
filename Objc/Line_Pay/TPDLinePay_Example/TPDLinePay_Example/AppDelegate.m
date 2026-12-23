@@ -21,10 +21,17 @@
     
     [TPDSetup setWithAppId:11340 withAppKey:@"app_whdEWBH8e8Lzy4N6BysVRRMILYORF6UxXbiOFsICkz0J9j1C0JUlCHv1tVJC" withServerType:TPDServer_SandBox];
     
-    
+    NSLog(@"version : %@", [TPDSetup version]);
     [TPDLinePay addExceptionObserver:(@selector(tappayLinePayExceptionHandler:))];
     
     return YES;
+}
+
+
+#pragma mark - UISceneSession Lifecycle
+
+- (UISceneConfiguration *)application:(UIApplication *)application configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession options:(UISceneConnectionOptions *)options {
+    return [[UISceneConfiguration alloc] initWithName:@"Default Configuration" sessionRole:connectingSceneSession.role];
 }
 
 
@@ -80,5 +87,27 @@
     
 }
 
+
+@end
+
+
+@implementation SceneDelegate
+
+// The initial view controller comes from the "Main" storyboard declared in
+// Info.plist (UISceneStoryboardFile), so UIKit creates the window for us.
+- (void)scene:(UIScene *)scene willConnectToSession:(UISceneSession *)session options:(UISceneConnectionOptions *)connectionOptions {
+    // Cold launch from the LINE Pay app: URLs arrive with the connection options.
+    if (connectionOptions.URLContexts.count > 0) {
+        [self scene:scene openURLContexts:connectionOptions.URLContexts];
+    }
+}
+
+// With the scene life cycle, URL callbacks are delivered here instead of
+// -[AppDelegate application:openURL:options:].
+- (void)scene:(UIScene *)scene openURLContexts:(NSSet<UIOpenURLContext *> *)URLContexts {
+    for (UIOpenURLContext *context in URLContexts) {
+        [TPDLinePay handleURL:context.URL];
+    }
+}
 
 @end
