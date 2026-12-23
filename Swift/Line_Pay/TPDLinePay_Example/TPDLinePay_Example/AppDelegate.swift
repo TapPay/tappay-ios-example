@@ -19,10 +19,15 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         
         TPDSetup.setWithAppId(11340, withAppKey: "app_whdEWBH8e8Lzy4N6BysVRRMILYORF6UxXbiOFsICkz0J9j1C0JUlCHv1tVJC", with: TPDServerType.sandBox)
 
-        
         TPDLinePay.addExceptionObserver(#selector(tappayLinePayExceptionHandler(notification:)))
         
         return true
+    }
+
+    // MARK: UISceneSession Lifecycle
+
+    func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        return UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
     }
 
     func applicationWillResignActive(_ application: UIApplication) {
@@ -77,3 +82,25 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     
 }
 
+// UIScene life cycle (required by recent iOS SDKs).
+// The initial view controller comes from the "Main" storyboard declared in
+// Info.plist (UISceneStoryboardFile), so UIKit creates the window for us.
+class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+
+    var window: UIWindow?
+
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+        // Cold launch from the LINE Pay app: URLs arrive with the connection options.
+        if !connectionOptions.urlContexts.isEmpty {
+            self.scene(scene, openURLContexts: connectionOptions.urlContexts)
+        }
+    }
+
+    // With the scene life cycle, URL callbacks are delivered here instead of
+    // AppDelegate's application(_:open:options:).
+    func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+        for context in URLContexts {
+            _ = TPDLinePay.handle(context.url)
+        }
+    }
+}

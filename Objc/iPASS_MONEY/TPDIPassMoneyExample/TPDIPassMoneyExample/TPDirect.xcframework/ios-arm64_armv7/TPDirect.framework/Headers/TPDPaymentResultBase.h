@@ -23,4 +23,17 @@ NS_ASSUME_NONNULL_BEGIN
 
 @end
 
+@interface TPDAfteeResult : TPDPaymentResultBase
+
+@end
+
+@interface TPDOpPayResult : TPDPaymentResultBase
+
+@end
+
+@interface TPDGogoPayResult : TPDPaymentResultBase
+
+@end
+
+
 NS_ASSUME_NONNULL_END

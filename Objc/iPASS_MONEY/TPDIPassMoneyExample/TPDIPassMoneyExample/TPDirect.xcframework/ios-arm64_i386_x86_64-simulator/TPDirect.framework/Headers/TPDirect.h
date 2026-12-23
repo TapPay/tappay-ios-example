@@ -44,3 +44,8 @@ FOUNDATION_EXPORT const unsigned char TPDirectVersionString[];
 #import <TPDirect/TPDPxPayPlusResult.h>
 #import <TPDirect/TPDIPassMoney.h>
 #import <TPDirect/TPDIPassMoneyResult.h>
+#import <TPDirect/TPDAftee.h>
+#import <TPDirect/TPDOpPay.h>
+#import <TPDirect/TPDCardholderForm.h>
+#import <TPDirect/TPDPhoneCountryCode.h>
+#import <TPDirect/TPDGogoPay.h>
